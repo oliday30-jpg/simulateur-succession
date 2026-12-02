@@ -15,6 +15,7 @@ import { SuccFilsPredecedeTab } from './ui/SuccFilsPredecedeTab';
 import { BilanTab } from './ui/BilanTab';
 import { renameText } from './ui/naming';
 import { CheckField } from './ui/fields';
+import { APP_VERSION, formatVersion } from './version';
 
 const TABS = [
   { id: 'situation', label: 'Situation et sources' },
@@ -136,6 +137,7 @@ export function App({ initial }: { initial?: AppState } = {}) {
         <p className="small">⚠ {EXPORT_WARNING}</p>
         <p className="muted small">Dernière sauvegarde : {backup.lastExport ? new Date(backup.lastExport).toLocaleString('fr-BE') : 'aucune'}. Sur iPhone, enregistrez-la dans iCloud Drive pour pouvoir la réimporter sur un autre appareil.</p>
         <p className="muted small">Pas de télémétrie, pas de script externe, pas de réseau. Les exports contiennent les montants : conservez-les en lieu sûr.</p>
+        <p className="muted small" data-testid="app-version">{formatVersion(APP_VERSION)}</p>
       </footer>
     </NamesContext.Provider>
   );
