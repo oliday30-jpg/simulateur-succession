@@ -167,6 +167,11 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   _02/12/2026 — commit 6751d6d. Build OK. 185 tests OK avec `npx vitest run --maxWorkers=2` ; la suite complète en parallèle plante sur ce PC (« Worker exited unexpectedly », processus de test arrêté, aucun test en échec sur une vérification). Poussé._
   Bas de page : « Version 0.1.0 · commit xxxxxxx · compilée le jj/mm/aaaa » (injecté au build par `vite.config.ts` ; commit omis sans git). Sert à vérifier sur l'iPhone que la dernière version est chargée.
   `@types/node` ajouté en dépendance de développement (référencé seulement dans `vite.config.ts`).
+- [x] **T25 — Décompte de l'assurance du fils survivant** (demande du 02/12/2026)
+  _02/12/2026 — commit 1e57713. 187 tests (`--pool=forks`, 2 processus) + build OK. Poussé._
+  Courrier de l'organisme de pension (18/11/2026) : fils survivant seul bénéficiaire désigné ; 14 950,11 € brut, taxe unique 16,66 % (2 490,69 €), 12 459,42 € net ; additionnels communaux plus tard.
+  Valeur « vérifiée » dans `src/model/contratsConnus.ts` ; données enregistrées avec l'ancienne valeur (15 000 €, non modifiée) mises à jour une fois.
+  Droits estimés (frères et sœurs, sur le brut) : 3 112,53 €. Questions notaire ajoutées : testament désignant une autre personne (règlement du plan, paiement de bonne foi, remboursement) ; base brut ou net.
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
