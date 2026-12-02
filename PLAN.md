@@ -163,6 +163,10 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   don bancaire enregistré de l'épargne, **montant laissé vide** (à saisir, `null` ≠ 0) ; les deux combinés.
   Repères (maison 275 000 €) : donation 2/3 = 7 500 € ; don 100 000 € = 3 300 €, succession 19 216,33 € (décès 2027) ;
   combiné = 10 800 € puis 2 419 € (décès après 3 ans). Sans montant saisi, le don n'est pas classé dans la « piste prioritaire ».
+- [x] **T24 — Numéro de version affiché dans l'application** (demande du 02/12/2026)
+  _02/12/2026 — commit 6751d6d. Build OK. 185 tests OK avec `npx vitest run --maxWorkers=2` ; la suite complète en parallèle plante sur ce PC (« Worker exited unexpectedly », processus de test arrêté, aucun test en échec sur une vérification). Poussé._
+  Bas de page : « Version 0.1.0 · commit xxxxxxx · compilée le jj/mm/aaaa » (injecté au build par `vite.config.ts` ; commit omis sans git). Sert à vérifier sur l'iPhone que la dernière version est chargée.
+  `@types/node` ajouté en dépendance de développement (référencé seulement dans `vite.config.ts`).
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
