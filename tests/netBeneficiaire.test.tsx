@@ -122,6 +122,7 @@ describe('affichage dans l’onglet', () => {
     expect(within(bloc).getByRole('article', { name: 'Elle accepte sous bénéfice d’inventaire' })).toBeTruthy();
     expect(within(within(bloc).getByRole('article', { name: 'Elle renonce à la succession' }).querySelector('tfoot')! as HTMLElement).getByText(/182.750,00.€/)).toBeTruthy();
     expect(bloc.textContent).toMatch(/Épargne-pension de 50.000,00.€.*non comptée/);
-    expect(bloc.textContent).toMatch(/lui transmet son assurance de 15.000,00.€/);
+    // Décompte du 18/11/2026 : 14 950,11 € brut ; droits (frères et sœurs) 3 112,53 € → 14 950,11 − 3 112,53 = 11 837,58 €.
+    expect(bloc.textContent).toMatch(/lui transmet son assurance de 14.950,11.€ : jusqu’à 11.837,58.€ de plus/);
   });
 });

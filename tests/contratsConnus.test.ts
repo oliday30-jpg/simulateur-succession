@@ -3,16 +3,19 @@ import { defaultState, sampleSituation } from '../src/model/sample';
 import { stateSchema } from '../src/persistence/schema';
 import { computeSuccFilsPredecede } from '../src/engine/succFilsPredecede';
 import { euros as E } from '../src/util/money';
-import { NOTE_EPARGNE_PENSION, NOTE_EPARGNE_PENSION_V1 } from '../src/model/contratsConnus';
+import { ASSURANCE_FILS_V1, NOTE_ASSURANCE_FILS, NOTE_EPARGNE_PENSION, NOTE_EPARGNE_PENSION_V1 } from '../src/model/contratsConnus';
 
 /** Contrats connus au 20/11/2026 : situation de base, et mise à jour unique des données enregistrées avant. */
 describe('contrats d’assurance du fils prédécédé (situation de base)', () => {
-  it('situation de base : 200 000 € à la bénéficiaire, 15 000 € au fils survivant, épargne-pension 50 000 € (bénéficiaire désignée : la cohabitante, refus annoncé)', () => {
+  it('situation de base : 200 000 € à la bénéficiaire, 14 950,11 € brut au fils survivant, épargne-pension 50 000 € (bénéficiaire désignée : la cohabitante, refus annoncé)', () => {
     const o = defaultState().situation.succFilsPredecede;
     expect(o.assuranceExiste).toBe('oui');
     expect(o.assurance).toMatchObject({ cents: E(200000), certainty: 'approx', source: 'Assurance groupe Ethias' });
     expect(o.assuranceFilsExiste).toBe('oui');
-    expect(o.assuranceFils).toMatchObject({ cents: E(15000), source: 'Assurance groupe Beobank' });
+    // Décompte de l'organisme du 18/11/2026 : 14 950,11 € brut − 2 490,69 € (16,66 %) = 12 459,42 € net.
+    expect(o.assuranceFils).toMatchObject({ cents: 1_495_011, certainty: 'verifie', source: 'Fonds de pension Beobank (organisme de pension)' });
+    expect(1_495_011 - 249_069).toBe(1_245_942);
+    expect(o.assuranceFils.note).toMatch(/14 950,11 € brut.*2 490,69 €.*12 459,42 € net/);
     expect(o.epargnePensionExiste).toBe('oui');
     expect(o.epargnePension).toMatchObject({ cents: E(50000), source: 'Épargne-pension AXA' });
     expect(o.epargnePensionBeneficiaire).toBe('beneficiaire');
@@ -27,10 +30,11 @@ describe('contrats d’assurance du fils prédécédé (situation de base)', () 
    * testament pour la cohabitante, autres biens 0, assurances taxées, sans supplément d'exemption :
    *  - cohabitante (ligne directe) : 50 000 + 200 000 = 250 000 →
    *    375 + 500 + 1 250 + 3 500 + 5 000 + 7 000 + 9 000 = 26 625 ; exemption 12 500 € à 3 % (− 375) → 26 250 ;
-   *  - fils survivant (frères et sœurs, sans exemption) : 15 000 → 12 500 × 20 % + 2 500 × 25 % = 2 500 + 625 = 3 125.
+   *  - fils survivant (frères et sœurs, sans exemption), capital brut 14 950,11 :
+   *    12 500 × 20 % + 2 450,11 × 25 % = 2 500 + 612,5275 = 3 112,5275 → 3 112,53 (un seul arrondi).
    *  L'épargne-pension (50 000 €) n'est pas comptée.
    */
-  it('acceptation : 26 250 € pour la cohabitante + 3 125 € pour le fils survivant ; épargne-pension signalée, non comptée', () => {
+  it('acceptation : 26 250 € pour la cohabitante + 3 112,53 € pour le fils survivant ; épargne-pension signalée, non comptée', () => {
     const s = sampleSituation();
     const o = s.succFilsPredecede;
     Object.assign(o, { testament: 'legs_beneficiaire', descendants: 'aucun', residenceCommune: 'non', baseNP: 'pleine_propriete', supplementCohabitant: 'ne_pas_appliquer', assuranceTaxee: 'oui', assuranceFilsTaxee: 'oui' });
@@ -38,14 +42,14 @@ describe('contrats d’assurance du fils prédécédé (situation de base)', () 
     const r = computeSuccFilsPredecede(s);
     const [acc] = r.scenarios;
     expect(acc.rows.find((x) => x.id === 'beneficiaire')!.droits.value).toBe(E(26250));
-    expect(acc.rows.find((x) => x.id === 'fils')!.droits.value).toBe(E(3125));
-    expect(acc.total.value).toBe(E(29375));
+    expect(acc.rows.find((x) => x.id === 'fils')!.droits.value).toBe(311_253);
+    expect(acc.total.value).toBe(E(26250) + 311_253);
     expect(r.avertissements.join(' ')).toMatch(/Épargne-pension \(50.000,00.€\) : désignée au profit de la bénéficiaire.*non comptée.*Si l’assureur la verse/);
     o.epargnePensionBeneficiaire = 'heritiers';
     expect(computeSuccFilsPredecede(s).avertissements.join(' ')).toMatch(/héritiers légaux.*s’ajoute aux biens partagés/);
     o.epargnePensionExiste = 'non';
     expect(computeSuccFilsPredecede(s).avertissements.join(' ')).not.toMatch(/Épargne-pension/);
-    expect(computeSuccFilsPredecede(s).scenarios[0].total.value).toBe(E(29375));
+    expect(computeSuccFilsPredecede(s).scenarios[0].total.value).toBe(E(26250) + 311_253);
   });
 });
 
@@ -66,7 +70,7 @@ describe('données enregistrées avant le 20/11/2026 (sans épargne-pension)', (
     const o = ancien(() => {});
     expect(o.assuranceExiste).toBe('oui');
     expect(o.assurance.cents).toBe(E(200000));
-    expect(o.assuranceFils.cents).toBe(E(15000));
+    expect(o.assuranceFils.cents).toBe(1_495_011);
     expect(o.epargnePension.cents).toBe(E(50000));
     expect(o.epargnePensionBeneficiaire).toBe('beneficiaire');
   });
@@ -112,5 +116,27 @@ describe('données enregistrées avec la première version de l’épargne-pensi
     const o = v1((x) => { x.epargnePension.note = 'Ma note'; });
     expect(o.epargnePensionBeneficiaire).toBe('inconnu');
     expect(o.epargnePension.note).toBe('Ma note');
+  });
+});
+
+describe('assurance du fils survivant publiée à 15 000 € (commit fddcf5e) : remplacée par le décompte du 18/11/2026', () => {
+  const parse = (f: (a: { cents: number | null; source?: string; note?: string }) => void) => {
+    const st = defaultState();
+    const a = st.situation.succFilsPredecede.assuranceFils as { cents: number | null; source?: string; note?: string };
+    Object.assign(a, ASSURANCE_FILS_V1, { certainty: 'approx' });
+    f(a);
+    const p = stateSchema.safeParse(st);
+    expect(p.success).toBe(true);
+    return p.success ? p.data.situation.succFilsPredecede.assuranceFils : null!;
+  };
+  it('laissée telle que publiée : montant et note du décompte', () => {
+    const a = parse(() => {});
+    expect(a.cents).toBe(1_495_011);
+    expect(a.certainty).toBe('verifie');
+    expect(a.note).toBe(NOTE_ASSURANCE_FILS);
+  });
+  it('modifiée par l’utilisateur : conservée', () => {
+    expect(parse((a) => { a.cents = E(16000); }).cents).toBe(E(16000));
+    expect(parse((a) => { a.note = 'Ma note'; }).cents).toBe(E(15000));
   });
 });

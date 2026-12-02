@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { AppState } from '../model/types';
-import { CONTRATS_CONNUS, NOTE_EPARGNE_PENSION, NOTE_EPARGNE_PENSION_V1 } from '../model/contratsConnus';
+import { ASSURANCE_FILS_V1, CONTRATS_CONNUS, NOTE_EPARGNE_PENSION, NOTE_EPARGNE_PENSION_V1 } from '../model/contratsConnus';
 
 /** Version courante du format d'export JSON. */
 export const SCHEMA_VERSION = 1 as const;
@@ -60,11 +60,20 @@ const epargnePensionV2 = (o: Record<string, unknown>): Record<string, unknown> =
   if (o.epargnePensionBeneficiaire !== 'inconnu' || e?.note !== NOTE_EPARGNE_PENSION_V1) return o;
   return { ...o, epargnePensionBeneficiaire: 'beneficiaire', epargnePension: { ...e, note: NOTE_EPARGNE_PENSION } };
 };
+/**
+ * Assurance du fils survivant publiée le 20/11/2026 (15 000 € indicatif) et jamais modifiée : remplacée une fois par le
+ * décompte de l'organisme (18/11/2026). Toute modification de l'utilisateur (montant, source ou note) est conservée.
+ */
+const assuranceFilsV2 = (o: Record<string, unknown>): Record<string, unknown> => {
+  const a = o.assuranceFils as { cents?: unknown; source?: unknown; note?: unknown } | undefined;
+  if (!a || a.cents !== ASSURANCE_FILS_V1.cents || a.source !== ASSURANCE_FILS_V1.source || a.note !== ASSURANCE_FILS_V1.note) return o;
+  return { ...o, assuranceFils: CONTRATS_CONNUS().assuranceFils };
+};
 const succFilsPredecede = z.preprocess((raw) => {
   if (!raw || typeof raw !== 'object') return raw;
   const r = raw as Record<string, unknown>;
   const o = { ...r, assuranceExiste: r.assuranceExiste ?? existeDepuis(r.assurance), assuranceFilsExiste: r.assuranceFilsExiste ?? existeDepuis(r.assuranceFils) };
-  return r.epargnePensionExiste === undefined ? avecContratsConnus(o) : epargnePensionV2(o);
+  return assuranceFilsV2(r.epargnePensionExiste === undefined ? avecContratsConnus(o) : epargnePensionV2(o));
 }, z.object({
   testament: z.enum(['inconnu', 'legs_beneficiaire', 'aucun']),
   descendants: z.enum(['inconnu', 'aucun', 'oui']),

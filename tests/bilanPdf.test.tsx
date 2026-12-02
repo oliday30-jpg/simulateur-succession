@@ -56,7 +56,7 @@ describe('Point de situation à partager', () => {
     await user.click(screen.getByRole('tab', { name: 'Point de situation (PDF)' }));
     let txt = screen.getByRole('article', { name: 'Point de situation' }).textContent!.replace(/\s/g, ' ');
     expect(txt).toMatch(/au profit de la bénéficiaire : oui — montant 200 000,00 € \(Assurance groupe Ethias\)/);
-    expect(txt).toMatch(/frère du fils prédécédé\) : oui — montant 15 000,00 € \(Assurance groupe Beobank\)/);
+    expect(txt).toMatch(/frère du fils prédécédé\) : oui — montant 14 950,11 € \(Fonds de pension Beobank \(organisme de pension\)\)/);
     expect(txt).toMatch(/Épargne-pension : oui — montant 50 000,00 € \(Épargne-pension AXA\) ; bénéficiaire : la bénéficiaire ; non comptée.*Bénéficiaire désignée : la cohabitante.*exclusion du suicide/);
     expect(txt).not.toMatch(/capital pension/);
     // Montant modifiable dans l'onglet de la succession du fils prédécédé.
