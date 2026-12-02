@@ -157,6 +157,12 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   pure : dettes non couvertes payées de sa poche ; bénéfice d'inventaire : jamais négatif (≥ renonciation) ; dettes non renseignées → « inconnu » / « au moins ».
   Épargne-pension désignée à son profit : signalée, non comptée ; transmission éventuelle de l'assurance du fils survivant : renvoi au tableau existant.
   Tests `tests/netBeneficiaire.test.tsx` (calculs écrits à la main).
+- [x] **T23 — Modèles « part du père (2/3) » et « don enregistré de l'épargne »** (demande du 01/12/2026)
+  _02/12/2026 — commit 849b403. 182 tests + build OK. Poussé, déploiement vert. Affichage iPhone à vérifier._
+  Trois boutons dans l'onglet Scénarios : donation de toute la part du père (2/3, usufruit réservé, frais d'acte estimés 4 000 €) ;
+  don bancaire enregistré de l'épargne, **montant laissé vide** (à saisir, `null` ≠ 0) ; les deux combinés.
+  Repères (maison 275 000 €) : donation 2/3 = 7 500 € ; don 100 000 € = 3 300 €, succession 19 216,33 € (décès 2027) ;
+  combiné = 10 800 € puis 2 419 € (décès après 3 ans). Sans montant saisi, le don n'est pas classé dans la « piste prioritaire ».
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
