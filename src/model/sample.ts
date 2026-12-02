@@ -2,7 +2,7 @@ import { euros, formatEUR, type Cents } from '../util/money';
 import { frac } from '../util/fraction';
 import { lotsForRepartition } from '../domain/devolution';
 import { defaultSuccFilsPredecede } from '../persistence/schema';
-import type { AppState, Scenario, Situation, Value, SimEvent, Legs, DonBancaire, Donee } from './types';
+import type { AppState, Scenario, Situation, Value, SimEvent, Legs, DonBancaire, DonationImmo, Donee } from './types';
 import type { ISODate } from '../util/dates';
 
 const v = (e: number | null, certainty: Value['certainty'], source: string, note?: string): Value => ({
@@ -108,6 +108,15 @@ export const mkDonationImmo = (date = DEFAULT_ACT_DATE): SimEvent => ({
   valeurBien: null, fraisActe: blank(), droitsPayesPar: 'fils', fraisPayesPar: 'fils',
 });
 
+/** Donation de toute la pleine propriété du père selon l'acte de 2005 (2/3), usufruit réservé ; frais d'acte estimés. */
+export const mkDonationPartPere = (date = DEFAULT_ACT_DATE): SimEvent => ({
+  ...(mkDonationImmo(date) as DonationImmo), fraction: frac(2, 3),
+  fraisActe: { cents: euros(4000), certainty: 'approx', source: 'Estimation (honoraires, frais de dossier, TVA, transcription) — devis du notaire à demander' },
+});
+
+/** Don bancaire enregistré au fils, montant non renseigné (null ≠ 0) : à saisir dans le scénario. */
+export const mkDonEpargneOuvert = (date = DEFAULT_ACT_DATE): SimEvent => ({ ...(mkDonBancaire(0, true, 'fils', date) as DonBancaire), montant: null });
+
 export const mkVente = (date: string): SimEvent => ({
   id: newId('E'), type: 'vente', date, order: 1, prix: null, frais: blank(), fraisRepartition: 'prorata', mode: 'coefficient',
   coefUsufruit: null, coefParLot: {}, montantsSaisis: {}, accordsConfirmes: false,
@@ -151,6 +160,15 @@ export const TEMPLATES: Template[] = [
       const d = mkDonBancaire(20000, true, 'fils', '2027-04-01');
       return { ...s, events: [mkVente('2027-03-01'), d] };
     } },
+  { id: 'donation_part_pere', label: 'Donation de toute la part du père (2/3, usufruit réservé)',
+    description: 'Le père donne au fils ses 2/3 en pleine propriété (répartition de l’acte de 2005) et se réserve l’usufruit ; épargne conservée. Frais d’acte : estimation 4 000 € (devis du notaire à demander).',
+    build: () => ({ ...baseScenario('donation_part_pere', 'Donation de la part du père (2/3)'), events: [mkDonationPartPere()] }) },
+  { id: 'don_epargne_enr', label: 'Don bancaire enregistré de l’épargne (montant à saisir)',
+    description: 'Le père garde la maison et donne une partie de son épargne au fils, don enregistré (3,3 %, droit payé par le père). Montant laissé vide : à saisir dans le scénario, selon la réserve dont il a besoin.',
+    build: () => ({ ...baseScenario('don_epargne_enr', 'Don enregistré de l’épargne'), events: [mkDonEpargneOuvert()] }) },
+  { id: 'part_pere_et_don_epargne', label: 'Part du père (2/3) + don enregistré de l’épargne (montant à saisir)',
+    description: 'Les deux à la fois : donation des 2/3 de la maison avec usufruit réservé et don bancaire enregistré d’une partie de l’épargne (montant à saisir dans le scénario).',
+    build: () => ({ ...baseScenario('part_pere_et_don_epargne', 'Part du père (2/3) + don de l’épargne'), events: [mkDonationPartPere(), { ...mkDonEpargneOuvert(), order: 1 }] }) },
   { id: 'mixte', label: 'Scénario mixte', description: 'Donation de la moitié + don 10 000 € enregistré au petit-fils + legs 20 000 € (risque de double versement signalé).',
     build: () => ({ ...baseScenario('mixte', 'Mixte'), events: [mkDonationImmo(), mkDonBancaire(10000, true, 'petitFils')], legs: [mkLegs(20000)] }) },
 ];

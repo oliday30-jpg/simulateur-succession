@@ -267,3 +267,49 @@ describe('donation sur mesure', () => {
     expect(simulate(sit(), sc).totals.fiscalToday.value).toBe(0);
   });
 });
+
+describe('modèles « part du père (2/3) » et « don enregistré de l’épargne » (maison 275 000 €, acte 2005)', () => {
+  const s275 = () => sit2005((s) => { s.house.valeurHypothese = { ...s.house.valeurHypothese, cents: E(275000) }; });
+  /** Montant du don saisi par l'utilisateur (le modèle le laisse vide). */
+  const withDon = (sc: Scenario, montant: number | null): Scenario =>
+    ({ ...sc, events: sc.events.map((e) => (e.type === 'don_bancaire' ? { ...e, montant: montant === null ? null : E(montant) } : e)) });
+  const run = (id: string, deathDate: string, rulesMode: Scenario['rulesMode'] = 'auto', montant: number | null = null) =>
+    simulate(s275(), withDon({ ...tpl(id), deathDate, rulesMode }, montant));
+
+  it('don de l’épargne : montant laissé vide par le modèle → non renseigné, pas de total', () => {
+    const don = tpl('don_epargne_enr').events.find((e) => e.type === 'don_bancaire') as DonBancaire;
+    expect(don.montant).toBeNull();
+    expect(don.statut).toBe('enregistrement_confirme');
+    const r = run('don_epargne_enr', '2027-11-30');
+    expect(r.issues.some((i) => i.level === 'bloquant' && /montant non renseigné/.test(i.message))).toBe(true);
+    expect(r.totals.fiscalTotal.value).toBeNull();
+  });
+
+  it('donation des 2/3 : 7 500 € aujourd’hui, 13 050 € au décès après 3 ans', () => {
+    // Base 2/3 × 275 000 = 183 333,33 : 150 000 × 3 % = 4 500 ; 33 333,33 × 9 % = 3 000,00 → 7 500,00
+    // Décès 2030 (barème 2026 constant) : épargne 170 000 seule, barème ordinaire
+    // 375 + 500 + 1 250 + 3 500 + 5 000 + 20 000 × 14 % (2 800) = 13 425 ; part > 125 000 → exemption 12 500 à 3 % = −375 → 13 050
+    const r = run('donation_part_pere', '2030-06-01', 'constant2026');
+    expect(r.totals.fiscalToday.value).toBe(E(7500));
+    expect(r.totals.fiscalDeath.value).toBe(E(13050));
+    expect(r.costsToday.find((c) => c.kind === 'frais')?.amount).toBe(E(4000));
+  });
+
+  it('don enregistré saisi à 100 000 € : 3 300 € aujourd’hui, 19 216,33 € au décès (maison restée dans la succession)', () => {
+    // 100 000 × 3,3 % = 3 300, payé par le père → épargne restante 170 000 − 100 000 − 3 300 = 66 700
+    // Maison 183 333,33 au taux logement : 250 + 500 + 6 250 + 8 333,33 × 12 % (1 000,00) = 8 000,00
+    // Épargne 66 700 placée au-dessus : 16 666,67 × 14 % (2 333,33) + 50 000 × 18 % (9 000) + 33,33 × 24 % (8,00) = 11 341,33
+    // Exemption 12 500 sur la tranche à 1 % : −125 → 19 216,33
+    const r = run('don_epargne_enr', '2027-11-30', 'auto', 100000);
+    expect(r.totals.fiscalToday.value).toBe(E(3300));
+    expect(r.totals.fiscalDeath.value).toBe(1921633);
+  });
+
+  it('les deux, don saisi à 100 000 € : 10 800 € aujourd’hui, 2 419 € au décès après 3 ans', () => {
+    // 7 500 + 3 300 = 10 800 ; épargne restante 66 700 ≤ 125 000 → exemption 25 000
+    // 12 500 × 3 % (375) + 12 500 × 4 % (500) + 25 000 × 5 % (1 250) + 16 700 × 7 % (1 169) = 3 294 ; − (375 + 500) → 2 419
+    const r = run('part_pere_et_don_epargne', '2030-06-01', 'constant2026', 100000);
+    expect(r.totals.fiscalToday.value).toBe(E(10800));
+    expect(r.totals.fiscalDeath.value).toBe(E(2419));
+  });
+});
