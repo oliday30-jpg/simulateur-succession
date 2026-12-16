@@ -13,12 +13,14 @@ import { NotaireTab } from './ui/NotaireTab';
 import { RapportTab } from './ui/RapportTab';
 import { SuccFilsPredecedeTab } from './ui/SuccFilsPredecedeTab';
 import { BilanTab } from './ui/BilanTab';
+import { DonnerTab, type Essai } from './ui/DonnerTab';
 import { renameText } from './ui/naming';
 import { CheckField } from './ui/fields';
 import { APP_VERSION, formatVersion } from './version';
 
 const TABS = [
   { id: 'situation', label: 'Situation et sources' },
+  { id: 'donner', label: 'Donner ou garder ?' },
   { id: 'succFilsPredecede', label: 'Succession du fils prédécédé' },
   { id: 'bilan', label: 'Point de situation (PDF)' },
   { id: 'rapport', label: 'Rapport simple' },
@@ -33,6 +35,7 @@ export function App({ initial }: { initial?: AppState } = {}) {
   const [state, setState] = useState<AppState>(() => initial ?? loadState() ?? defaultState());
   const [names, setNames] = useState<Names>(() => (initial ? {} : loadNames()));
   const [tab, setTab] = useState<TabId>('situation');
+  const [essai, setEssai] = useState<Essai>({});
   const [persist, setPersist] = useState<boolean>(() => !initial && storageEnabled());
   const [printNames, setPrintNames] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -86,6 +89,7 @@ export function App({ initial }: { initial?: AppState } = {}) {
     const r = parseImport(text);
     if (!r.ok) { setMsg(`Import refusé : ${r.error}`); return; }
     setState(r.state);
+    setEssai({});
     if (r.names) setNames(r.names);
     if (persist) { markExported(); setBackup(backupStatus()); }
     setMsg(`Import réussi${r.note ? ` — ${r.note}` : ''} : ${r.state.scenarios.length} variante(s).`);
@@ -112,6 +116,7 @@ export function App({ initial }: { initial?: AppState } = {}) {
         )}
         {msg && <p className="banner" role="status">{msg} <button type="button" className="link" onClick={() => setMsg(null)}>Fermer</button></p>}
         {tab === 'situation' && <SituationTab s={state.situation} update={updateSituation} names={names} setName={(id, n) => { setNames((p) => ({ ...p, [id]: n })); touched(); }} />}
+        {tab === 'donner' && <DonnerTab s={state.situation} essai={essai} setEssai={setEssai} />}
         {tab === 'succFilsPredecede' && <SuccFilsPredecedeTab s={state.situation} update={updateSituation} />}
         {tab === 'bilan' && <BilanTab state={state} />}
         {tab === 'rapport' &&<RapportTab state={state} />}
@@ -125,7 +130,7 @@ export function App({ initial }: { initial?: AppState } = {}) {
         <CheckField label="Mémoriser dans ce navigateur (stockage local)" checked={persist} onChange={(v) => { setPersist(v); setStorageEnabled(v); setMsg(v ? 'Mémorisation activée.' : 'Mémorisation désactivée et stockage local effacé.'); }} hint="Désactiver efface immédiatement les données mémorisées." />
         <div className="row">
           <button type="button" onClick={() => { clearStorage(); setMsg('Stockage local effacé (la page en cours reste affichée).'); }}>Effacer le stockage local</button>
-          <button type="button" onClick={() => { if (confirm('Revenir au cas d’exemple anonyme ? Les variantes actuelles seront remplacées.')) { setState((p) => ({ ...defaultState(), ...(p.questionsNotaire ? { questionsNotaire: p.questionsNotaire } : {}) })); setMsg('Cas d’exemple rechargé (vos questions pour le notaire sont conservées).'); } }}>Recharger l’exemple</button>
+          <button type="button" onClick={() => { if (confirm('Revenir au cas d’exemple anonyme ? Les variantes actuelles seront remplacées.')) { setState((p) => ({ ...defaultState(), ...(p.questionsNotaire ? { questionsNotaire: p.questionsNotaire } : {}) })); setEssai({}); setMsg('Cas d’exemple rechargé (vos questions pour le notaire sont conservées).'); } }}>Recharger l’exemple</button>
         </div>
         <div className="row">
           <CheckField label="Inclure les noms affichés dans l’export" checked={exportNames} onChange={setExportNames} />

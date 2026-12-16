@@ -231,7 +231,7 @@ describe('parcours interface', () => {
     render(<App initial={etatSansContrats()} />);
     screen.getByRole('tab', { name: 'Situation et sources' }).focus();
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Succession du fils prédécédé' })).toHaveProperty('ariaSelected', 'true');
+    expect(screen.getByRole('tab', { name: 'Donner ou garder ?' })).toHaveProperty('ariaSelected', 'true');
   });
 
   it('rapport simple : chiffres de la référence, piste, conseils et prénoms', async () => {
