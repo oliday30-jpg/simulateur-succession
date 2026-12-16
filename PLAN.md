@@ -181,6 +181,11 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   Calculateur simple à montrer au père : maison, épargne, pension, don, supplément mensuel (home), nombre d'années → épargne restante, courbe, impôts avec et sans don.
   `src/engine/donner.ts` (mêmes règles que le moteur, vérifié contre `simulate`), `src/ui/DonnerTab.tsx`. Essais en mémoire seulement ; aucun changement de format de données.
   Décès dès 2028 : le total au barème actuel est rappelé sous les impôts (les règles de 2028 peuvent encore changer).
+- [x] **T28 — Compte rendu du rendez-vous chez le notaire du 16/12/2026** (demande du 16/12/2026)
+  _16/12/2026 — commit 5287f78. Poussé. 208 tests (`--pool=forks`, 2 processus) + build OK. Largeur 390 px vérifiée dans Chrome, PDF de 4 pages contrôlé ; iPhone à vérifier._
+  Onglet « Compte rendu du notaire » (`src/model/compteRendu.ts`, `src/ui/CompteRenduTab.tsx`) : décisions, à faire, à confirmer, contenu des deux mandats, réponses du notaire, PDF.
+  Rôles anonymes dans le code ; les noms vont dans « Mes notes » (`notesRendezVous`, facultatif, local + export JSON). Questions déjà abordées signalées dans « Mes questions ».
+  À trancher avec le notaire : calcul 2028 (5 275 € contre 9 550 € pour 170 000 €), base brut / net de l'assurance, prix des mandats.
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
