@@ -176,9 +176,11 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   _16/12/2026 — commit 5808069. 192 tests (`--pool=forks`, 2 processus) + build OK. Poussé. Largeur 390 px vérifiée dans Chrome ; affichage et partage sur iPhone à vérifier._
   Bloc « Mes questions pour le rendez-vous » (`src/ui/MesQuestions.tsx`) : 45 questions triées par sujet (`src/model/questionsNotaire.ts`), centrées sur la succession du père + assurance du fils survivant.
   Cocher / décocher, ajouter ses questions, PDF limité aux questions cochées. Choix dans `questionsNotaire` (facultatif, sans changement de version), repris dans l'export JSON.
-- [ ] **T27 — Onglet « Donner ou garder ? »** (demande du 16/12/2026)
+- [x] **T27 — Onglet « Donner ou garder ? »** (demande du 16/12/2026)
+  _16/12/2026 — commit 68c1b62. 203 tests (`--pool=forks`, 2 processus) + build OK. Poussé. Largeur 390 px vérifiée dans Chrome ; affichage sur iPhone à vérifier._
   Calculateur simple à montrer au père : maison, épargne, pension, don, supplément mensuel (home), nombre d'années → épargne restante, courbe, impôts avec et sans don.
   `src/engine/donner.ts` (mêmes règles que le moteur, vérifié contre `simulate`), `src/ui/DonnerTab.tsx`. Essais en mémoire seulement ; aucun changement de format de données.
+  Décès dès 2028 : le total au barème actuel est rappelé sous les impôts (les règles de 2028 peuvent encore changer).
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
