@@ -166,6 +166,7 @@ export const stateSchema = z.object({
     decochees: z.array(z.string()),
     ajoutees: z.array(z.object({ id: z.string(), theme: z.enum(THEME_IDS), texte: z.string().max(1000) })).max(200),
   }).optional(),
+  notesRendezVous: z.string().max(5000).optional(),
 });
 
 export const exportSchema = z.object({

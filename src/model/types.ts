@@ -290,4 +290,6 @@ export interface AppState {
   activeId: string | null;
   /** Ajouté le 16/12/2026 : questions retirées / ajoutées pour le PDF du notaire (absent = tout est coché). */
   questionsNotaire?: import('./questionsNotaire').ChoixQuestions;
+  /** Ajouté le 16/12/2026 : notes personnelles du compte rendu (peuvent contenir des noms ; locales et export JSON). */
+  notesRendezVous?: string;
 }

@@ -53,7 +53,7 @@ npm run dev -- --host      # accès depuis l'iPhone sur le même Wi-Fi (expose s
 | `src/engine/` | `simulate.ts` (moteur pur), `num.ts` (résultats avec statut / fourchette) |
 | `src/engine/donner.ts` + `src/ui/DonnerTab.tsx` | onglet « Donner ou garder ? » : calculateur simple à montrer au père (mêmes règles fiscales ; essais en mémoire, jamais enregistrés) |
 | `src/persistence/` | `schema.ts` (zod + migrations), `io.ts` (localStorage, export JSON/CSV, partage iOS, rappel de sauvegarde) |
-| `src/ui/` | onglets : Situation, Donner ou garder ?, Scénarios, Comparaison, Détail fiscal, Questions pour le notaire |
+| `src/ui/` | onglets : Situation, Donner ou garder ?, Scénarios, Comparaison, Détail fiscal, Compte rendu du notaire (`src/model/compteRendu.ts`, rendez-vous du 16/12/2026), Questions pour le notaire |
 | `tests/` | 80 tests (calculs indépendants + parcours interface) |
 | `.github/workflows/deploy.yml` | tests + build puis publication GitHub Pages sur push `main` |
 

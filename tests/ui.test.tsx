@@ -175,7 +175,7 @@ describe('parcours interface', () => {
     // Clause inconnue : renonciation au bénéfice non chiffrée
     expect(tr.textContent).toMatch(/Clause bénéficiaire à lire/);
     // Fiche notaire : question sur le contrat refusé
-    await user.click(screen.getByRole('tab', { name: /notaire/i }));
+    await user.click(screen.getByRole('tab', { name: 'Questions pour le notaire' }));
     expect(document.body.textContent).toMatch(/exclusion du suicide/);
   });
 

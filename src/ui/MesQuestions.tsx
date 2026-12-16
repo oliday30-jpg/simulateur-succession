@@ -2,6 +2,7 @@ import { useContext, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { AppState } from '../model/types';
 import { choixVide, questionsNotaire, THEMES_QUESTIONS, type ChoixQuestions, type ThemeQuestion } from '../model/questionsNotaire';
+import { DATE_RENDEZ_VOUS, QUESTIONS_ABORDEES } from '../model/compteRendu';
 import { newId } from '../model/sample';
 import { summarize } from '../domain/rights';
 import { formatFrac } from '../util/fraction';
@@ -69,7 +70,7 @@ export function MesQuestions({ state, update, showNames, setShowNames }: Props) 
             <ul className="q-liste">
               {qs.map((q) => (
                 <li key={q.id}>
-                  <label><input type="checkbox" checked={cochee(q.id)} onChange={(e) => cocher([q.id], e.target.checked)} /> <span>{q.perso ? q.texte : t(q.texte)}</span></label>
+                  <label><input type="checkbox" checked={cochee(q.id)} onChange={(e) => cocher([q.id], e.target.checked)} /> <span>{q.perso ? q.texte : t(q.texte)}{QUESTIONS_ABORDEES.has(q.id) && <small className="block muted">Abordée le {formatDate(DATE_RENDEZ_VOUS)} : voir « Compte rendu du notaire ».</small>}</span></label>
                   {q.perso && <button type="button" className="link" aria-label={`Supprimer la question : ${q.texte}`} onClick={() => modifier((c) => { c.ajoutees = c.ajoutees.filter((x) => x.id !== q.id); c.decochees = c.decochees.filter((x) => x !== q.id); })}>Supprimer</button>}
                 </li>
               ))}
