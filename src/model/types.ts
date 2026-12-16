@@ -288,4 +288,6 @@ export interface AppState {
   scenarios: Scenario[];
   selectedIds: string[];
   activeId: string | null;
+  /** Ajouté le 16/12/2026 : questions retirées / ajoutées pour le PDF du notaire (absent = tout est coché). */
+  questionsNotaire?: import('./questionsNotaire').ChoixQuestions;
 }

@@ -10,11 +10,12 @@ import { formatEUR } from '../util/money';
 import { formatDate, localToday } from '../util/dates';
 import { SOURCES } from '../tax/rules';
 import { CheckField } from './fields';
+import { MesQuestions } from './MesQuestions';
 import { summarize } from '../domain/rights';
 import { detectRepartition, REPARTITION_LABEL } from '../domain/devolution';
 import { formatFrac } from '../util/fraction';
 
-export function NotaireTab({ state, rows, showNames, setShowNames }: { state: AppState; rows: Row[]; showNames: boolean; setShowNames: (v: boolean) => void }) {
+export function NotaireTab({ state, update, rows, showNames, setShowNames }: { state: AppState; update: (fn: (s: AppState) => void) => void; rows: Row[]; showNames: boolean; setShowNames: (v: boolean) => void }) {
   const ctx = useContext(NamesContext);
   // Pendant la fabrication du PDF seulement : prénoms selon la case (à l'écran, la fiche garde l'affichage habituel).
   const [pdfMode, setPdfMode] = useState(false);
@@ -31,9 +32,12 @@ export function NotaireTab({ state, rows, showNames, setShowNames }: { state: Ap
     setMsg(how === 'annule' ? null : how === 'partage' ? 'PDF transmis à la feuille de partage.' : 'PDF téléchargé.');
   };
   return (
+    <>
+    <MesQuestions state={state} update={update} showNames={showNames} setShowNames={setShowNames} />
     <NamesContext.Provider value={pdfMode ? { names: ctx.names, show: showNames } : ctx}>
       <NotaireContent state={state} rows={rows} showNames={showNames} setShowNames={setShowNames} creerPdf={creerPdf} msg={msg} ficheRef={ficheRef} />
     </NamesContext.Provider>
+    </>
   );
 }
 
@@ -50,7 +54,7 @@ function NotaireContent({ state, rows, showNames, setShowNames, creerPdf, msg, f
   return (
     <div className="stack">
       <section className="card no-print">
-        <h2>Fiche pour le rendez-vous</h2>
+        <h2>Fiche complète (toutes les questions et la synthèse chiffrée)</h2>
         <p>Le PDF et l’impression ne contiennent pas les prénoms par défaut (rôles anonymes). Le PDF est fabriqué sur l’appareil : aucun service tiers.</p>
         <CheckField label="Inclure les noms affichés à l’impression" checked={showNames} onChange={setShowNames} hint="Vaut pour « Créer le PDF » et pour « Imprimer »." />
         <p className="small"><strong>Sur iPhone :</strong> touchez « Créer le PDF », puis choisissez « Enregistrer dans Fichiers », Mail ou Messages dans la feuille de partage. Le PDF reprend le texte de la fiche ci-dessous, en mise en page simple. Sur ordinateur, « Imprimer » garde la mise en page de l’écran.</p>
@@ -152,10 +156,10 @@ function NotaireContent({ state, rows, showNames, setShowNames, creerPdf, msg, f
         </ul>
 
         <h3>6. Synthèse des variantes comparées</h3>
-        <table className="print-table">
+        <div className="table-wrap"><table className="print-table">
           <thead><tr><th scope="col">Variante</th><th scope="col">Décès</th><th scope="col">Aujourd’hui</th><th scope="col">Au décès</th><th scope="col">Total fiscal</th><th scope="col"><T>Trésorerie du père</T></th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.sc.id}><td><T>{r.sc.name}</T></td><td>{r.sc.deathDate ? formatDate(r.sc.deathDate) : '—'}</td><td><NumView n={r.res.totals.fiscalToday} /></td><td><NumView n={r.res.totals.fiscalDeath} /></td><td><NumView n={r.res.totals.fiscalTotal} /></td><td><Money c={r.res.cash.afterEvents} /></td></tr>)}</tbody>
-        </table>
+        </table></div>
 
         <h3>7. Points en suspens relevés par la simulation</h3>
         <ul className="small">{pending.slice(0, 30).map((p, i) => <li key={i}>☐ {t(p)}</li>)}</ul>

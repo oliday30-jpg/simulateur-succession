@@ -63,8 +63,11 @@ export function textWidth(text: string, font: Font, size: number): number {
 /** Découpe en lignes tenant dans `width` (retours à la ligne explicites conservés, mots trop longs coupés). */
 export function wrap(text: string, font: Font, size: number, width: number): string[] {
   const lines: string[] = [];
-  for (const para of normalize(text).split('\n')) {
-    const words = para.split(/ +/).filter(Boolean);
+  // Espaces insécables respectées (« 14 950,11 € », « 16,67 % ») et ponctuation française jamais seule en début de ligne :
+  // découpe aux espaces ordinaires d'abord, normalisation ensuite.
+  const lie = text.replace(/ (?=[?!:;»%€])/g, '\u00a0').replace(/« /g, '«\u00a0');
+  for (const para of lie.split('\n')) {
+    const words = para.split(/[ \t]+/).filter(Boolean).map(normalize);
     let cur = '';
     for (let w of words) {
       const cand = cur ? `${cur} ${w}` : w;
@@ -129,7 +132,7 @@ export class PdfDoc {
     lines.forEach((l, i) => {
       this.ensure(lead);
       this.y -= lead;
-      if (i === 0 && o.bullet) this.text(x - 10, this.y + size * 0.25, o.bullet, 'R', size, o.grey ?? 0);
+      if (i === 0 && o.bullet) this.text(x - Math.max(10, textWidth(normalize(o.bullet), 'R', size) + 4), this.y + size * 0.25, o.bullet, 'R', size, o.grey ?? 0);
       this.text(x, this.y + size * 0.25, l, font, size, o.grey ?? 0);
     });
     this.y -= o.after ?? 2;

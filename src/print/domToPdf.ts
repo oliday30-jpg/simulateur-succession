@@ -63,6 +63,9 @@ function walk(el: Element, doc: PdfDoc, indent: number) {
     return;
   }
   if (tag === 'UL' || tag === 'OL') {
+    // Liste numérotée : reprend l'attribut `start` (numérotation continue d'une section à l'autre).
+    const debut = Number(el.getAttribute('start') ?? 1);
+    const retrait = tag === 'OL' ? 20 : 14;
     Array.from(el.children).forEach((li, i) => {
       if (skipped(li)) return;
       const nested = Array.from(li.children).filter((c) => c.tagName === 'UL' || c.tagName === 'OL' || c.tagName === 'TABLE' || c.tagName === 'DETAILS');
@@ -71,7 +74,7 @@ function walk(el: Element, doc: PdfDoc, indent: number) {
       own.forEach((n) => wrapEl.appendChild(n.cloneNode(true)));
       const t = clean(visibleText(wrapEl));
       const st = styleOf(li);
-      if (t) doc.paragraph(t, { ...st, font: 'R', indent: indent + 14, bullet: tag === 'OL' ? `${i + 1}.` : '•' });
+      if (t) doc.paragraph(t, { ...st, font: 'R', indent: indent + retrait, bullet: tag === 'OL' ? `${debut + i}.` : '•' });
       nested.forEach((c) => walk(c, doc, indent + 14));
     });
     doc.y -= 3;

@@ -76,3 +76,15 @@ describe('générateur PDF (T18)', () => {
     expect(s).toContain('(Indicatif \\227 page 1/1)');
   });
 });
+
+describe('retour à la ligne : espaces insécables et ponctuation', () => {
+  it('ne coupe ni un montant, ni « ? » de son mot, quelle que soit la largeur', () => {
+    const txt = 'Capital de 14\u00a0950,11\u00a0€ brut, soit quoi que ce soit ?';
+    for (let w = 70; w < 300; w += 5) {
+      const ls = wrap(txt, 'R', 10, w);
+      expect(ls.some((l) => l.includes('14 950,11 €'))).toBe(true);
+      expect(ls.some((l) => l.startsWith('?'))).toBe(false);
+      expect(ls.join(' ')).toBe('Capital de 14 950,11 € brut, soit quoi que ce soit ?');
+    }
+  });
+});

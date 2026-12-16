@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { AppState } from '../model/types';
 import { ASSURANCE_FILS_V1, CONTRATS_CONNUS, NOTE_EPARGNE_PENSION, NOTE_EPARGNE_PENSION_V1 } from '../model/contratsConnus';
+import { THEME_IDS } from '../model/questionsNotaire';
 
 /** Version courante du format d'export JSON. */
 export const SCHEMA_VERSION = 1 as const;
@@ -161,6 +162,10 @@ export const stateSchema = z.object({
   scenarios: z.array(scenario).max(50),
   selectedIds: z.array(z.string()),
   activeId: z.string().nullable(),
+  questionsNotaire: z.object({
+    decochees: z.array(z.string()),
+    ajoutees: z.array(z.object({ id: z.string(), theme: z.enum(THEME_IDS), texte: z.string().max(1000) })).max(200),
+  }).optional(),
 });
 
 export const exportSchema = z.object({

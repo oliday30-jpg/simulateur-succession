@@ -234,3 +234,16 @@ button.help-btn[aria-expanded='true'] { background: var(--accent); color: var(--
 .entete-pdf p { margin: 4px 0; }
 .donnees-reprises { border-left: 4px solid var(--accent); padding: 4px 12px; margin: 8px 0; }
 @media print { .apercu .ro-empty { color: #333; } }
+
+/* Questions pour le notaire : choix par thème */
+.q-theme { border-bottom: 1px solid var(--border); }
+.q-theme > summary { min-height: 44px; display: list-item; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.q-liste { list-style: none; padding-left: 0; margin: 0 0 8px; }
+.q-liste li { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.q-liste label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; flex: 1; cursor: pointer; }
+.q-liste input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; }
+.q-liste button.link { flex: none; min-height: 44px; }
+.q-ajout { display: flex; flex-direction: column; gap: 6px; align-items: stretch; max-width: 640px; }
+.q-ajout textarea { width: 100%; padding: 8px 10px; font-size: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+.q-ajout button { align-self: flex-start; }
+.printable li { overflow-wrap: anywhere; }

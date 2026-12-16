@@ -118,14 +118,14 @@ export function App({ initial }: { initial?: AppState } = {}) {
         {tab === 'scenarios' && <ScenariosTab state={state} update={update} results={results} />}
         {tab === 'comparaison' && <ComparisonTab state={state} rows={rows} />}
         {tab === 'detail' && <DetailTab rows={rows} allRows={allRows} />}
-        {tab === 'notaire' && <NotaireTab state={state} rows={rows} showNames={printNames} setShowNames={setPrintNames} />}
+        {tab === 'notaire' && <NotaireTab state={state} update={update} rows={rows} showNames={printNames} setShowNames={setPrintNames} />}
       </main>
       <footer className="card no-print" aria-labelledby="h-data">
         <h2 id="h-data">Données et confidentialité</h2>
         <CheckField label="Mémoriser dans ce navigateur (stockage local)" checked={persist} onChange={(v) => { setPersist(v); setStorageEnabled(v); setMsg(v ? 'Mémorisation activée.' : 'Mémorisation désactivée et stockage local effacé.'); }} hint="Désactiver efface immédiatement les données mémorisées." />
         <div className="row">
           <button type="button" onClick={() => { clearStorage(); setMsg('Stockage local effacé (la page en cours reste affichée).'); }}>Effacer le stockage local</button>
-          <button type="button" onClick={() => { if (confirm('Revenir au cas d’exemple anonyme ? Les variantes actuelles seront remplacées.')) { setState(defaultState()); setMsg('Cas d’exemple rechargé.'); } }}>Recharger l’exemple</button>
+          <button type="button" onClick={() => { if (confirm('Revenir au cas d’exemple anonyme ? Les variantes actuelles seront remplacées.')) { setState((p) => ({ ...defaultState(), ...(p.questionsNotaire ? { questionsNotaire: p.questionsNotaire } : {}) })); setMsg('Cas d’exemple rechargé (vos questions pour le notaire sont conservées).'); } }}>Recharger l’exemple</button>
         </div>
         <div className="row">
           <CheckField label="Inclure les noms affichés dans l’export" checked={exportNames} onChange={setExportNames} />
