@@ -172,6 +172,10 @@ Aucune tâche de code en cours. La session s'est arrêtée après la mise en lig
   Courrier de l'organisme de pension (18/11/2026) : fils survivant seul bénéficiaire désigné ; 14 950,11 € brut, taxe unique 16,66 % (2 490,69 €), 12 459,42 € net ; additionnels communaux plus tard.
   Valeur « vérifiée » dans `src/model/contratsConnus.ts` ; données enregistrées avec l'ancienne valeur (15 000 €, non modifiée) mises à jour une fois.
   Droits estimés (frères et sœurs, sur le brut) : 3 112,53 €. Questions notaire ajoutées : testament désignant une autre personne (règlement du plan, paiement de bonne foi, remboursement) ; base brut ou net.
+- [x] **T26 — Choisir ses questions pour le notaire et en faire un PDF** (demande du 16/12/2026)
+  _16/12/2026 — commit 5808069. 192 tests (`--pool=forks`, 2 processus) + build OK. Poussé. Largeur 390 px vérifiée dans Chrome ; affichage et partage sur iPhone à vérifier._
+  Bloc « Mes questions pour le rendez-vous » (`src/ui/MesQuestions.tsx`) : 45 questions triées par sujet (`src/model/questionsNotaire.ts`), centrées sur la succession du père + assurance du fils survivant.
+  Cocher / décocher, ajouter ses questions, PDF limité aux questions cochées. Choix dans `questionsNotaire` (facultatif, sans changement de version), repris dans l'export JSON.
 - [ ] **T8 — Script `npm run dev:reseau`** (optionnel, proposé mais non confirmé) : `vite --host` pour le Wi-Fi local.
 - [ ] **T12 — Repères de coefficient d'usufruit selon l'âge** (onglet Scénarios, bloc Vente ; aucune dépendance)
   Saisie facultative de la date de naissance de l'usufruitier (stockée localement, exclue des exports par défaut) et de la date de vente prévue.
